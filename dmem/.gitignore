@@ -1,0 +1,13 @@
+# Vivado / simulator output (generated, do not commit)
+vivado/
+*.jou
+*.log
+!docs/sim_log.txt
+*.pb
+*.wdb
+*.vcd
+*.out
+xsim.dir/
+.Xil/
+work/
+transcript

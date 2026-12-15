@@ -1,0 +1,17 @@
+
+=== D-Mem testbench ===
+  ok   T1/T2 sd + ld of all 1024 rows
+  ok   T3 sb / lb / lbu at all 8 offsets
+  ok   T4 sh / lh / lhu at all 4 offsets
+  ok   T5 sw / lw / lwu at both offsets
+  ok   T6 sb keeps the other 7 bytes
+  ok   T7 misaligned stores are ignored
+  ok   T8 no write without wrEn / store opcode
+  ok   T9 5000 random loads/stores
+  ok   T10 read during write returns old data
+  ok   T11 read latency = 1 clock, hold with rdEn = 0
+--------------------------------------------
+  ALL TESTS PASSED  (4677 load checks)
+--------------------------------------------
+
+tb_dmem.sv:250: $finish called at 71116000 (1ps)
