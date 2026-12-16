@@ -3,6 +3,7 @@ vivado/
 *.jou
 *.log
 !docs/sim_log.txt
+!docs/vivado_simulate.log
 *.pb
 *.wdb
 *.vcd

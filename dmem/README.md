@@ -4,6 +4,9 @@
 **Course:** System-On-Chip Modeling and Design, WS 2026/27, Prof. Dr.-Ing. A. Siggelkow
 **Author:** Pankaj Dattatray Ukirde
 
+📘 **Step-by-step documentation:** [docs/STEP_BY_STEP.md](docs/STEP_BY_STEP.md) ·
+📄 **Simulation sign-off report:** [docs/Simulation_SignOff_Report.pdf](docs/Simulation_SignOff_Report.pdf)
+
 ---
 
 ## Contents
@@ -176,7 +179,10 @@ dmem/
 ├── open_in_vivado.tcl       creates the Vivado project and starts the simulation
 ├── docs/
 │   ├── images/              diagrams, animations, waveforms
-│   └── sim_log.txt          simulation output
+│   ├── STEP_BY_STEP.md      step-by-step documentation
+│   ├── Simulation_SignOff_Report.pdf
+│   ├── vivado_simulate.log  Vivado simulation output
+│   └── sim_log.txt          Icarus Verilog simulation output
 └── README.md                this file
 ```
 
@@ -241,6 +247,7 @@ gtkwave tb_dmem.vcd        # waveforms
 
 ## 12. Simulation results and waveforms
 
+Vivado 2025.2 (XSim):
 ```
 === D-Mem testbench ===
   ok   T1/T2 sd + ld of all 1024 rows
@@ -254,26 +261,26 @@ gtkwave tb_dmem.vcd        # waveforms
   ok   T10 read during write returns old data
   ok   T11 read latency = 1 clock, hold with rdEn = 0
 --------------------------------------------
-  ALL TESTS PASSED  (4677 load checks)
+  ALL TESTS PASSED  (4660 load checks)
 --------------------------------------------
 ```
-Full log: [docs/sim_log.txt](docs/sim_log.txt)
+Logs: [Vivado](docs/vivado_simulate.log) · [Icarus Verilog](docs/sim_log.txt)
 
-### Waveform 1 – full stores (`sd`), Vivado XSim, 0–140 ns
-`func3_i = 3` (sd), a new row address every clock (0000, 0008, 0010 …),
-`byteEn_s = ff` → all 8 bytes are written. `data_o` is X because no load
-has happened yet.
+### Waveform 1 – full stores (`sd`), 20–140 ns
+New row every clock, `func3 = 3`, `byteEn_s = ff` → all 8 bytes written.
+![sd stores](docs/images/wave1_store_sd.png)
 
-![Waveform sd stores](docs/images/wave_store_sd.png)
+### Waveform 2 – loads (`ld`), 10 260–10 300 ns
+`data_o` is valid one clock after `addr_i` (synchronous read).
+![load latency](docs/images/wave2_load_latency.png)
 
-### Where to find the other important moments
-| Moment | Time | What is visible |
-|---|---|---|
-| Load with 1-clock latency | 10 260 – 10 300 ns | `rdEn_i = 1`, `data_o` changes one clock after `addr_i` |
-| `sb` at offset 3 | 20 590 ns | `byteEn_s = 08` – only byte 3 |
-| Sign extension (`lb` / `lbu`) | 20 600 – 20 620 ns | `data_o = FFFFFFFFFFFFFF83` / `0000000000000083` |
-| `sw` at offset 4 | 20 890 ns | `byteEn_s = f0` – bytes 4..7 |
-| Misaligned store | 20 960 – 20 990 ns | `misal_s = 1`, `byteEn_s = 00` |
+### Waveform 3 – `sb`, then `lb` / `lbu`, 20 590–20 620 ns
+`byteEn_s = 08` → only byte 3; `lb` sign-extends, `lbu` zero-extends.
+![sb lb lbu](docs/images/wave3_sb_lb_lbu.png)
+
+### Waveform 4 – misaligned store, 20 950–20 990 ns
+`misal_s = 1`, `byteEn_s = 00` → nothing written.
+![misaligned](docs/images/wave4_misaligned.png)
 
 ## 13. Synthesis
 
